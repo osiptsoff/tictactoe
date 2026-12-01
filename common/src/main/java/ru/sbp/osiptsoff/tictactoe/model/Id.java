@@ -4,10 +4,10 @@ import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
 
 /**
- * Id of client. Guaranteed to be HashMap-compatible.
+ * Id. Guaranteed to be HashMap-compatible.
  */
 @RequiredArgsConstructor
 @EqualsAndHashCode
-public class ClientId {
+public class Id {
     private final String id;
 }

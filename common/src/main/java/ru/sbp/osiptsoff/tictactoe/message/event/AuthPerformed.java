@@ -3,7 +3,7 @@ package ru.sbp.osiptsoff.tictactoe.message.event;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import ru.sbp.osiptsoff.tictactoe.handler.codec.frame.identifier.Transportable;
-import ru.sbp.osiptsoff.tictactoe.model.ClientId;
+import ru.sbp.osiptsoff.tictactoe.model.Id;
 
 /**
  * Server registered client.
@@ -12,5 +12,5 @@ import ru.sbp.osiptsoff.tictactoe.model.ClientId;
 @RequiredArgsConstructor
 @Getter
 public class AuthPerformed implements Event {
-    private final ClientId clientId;
+    private final Id clientId;
 }

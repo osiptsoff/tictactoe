@@ -2,7 +2,7 @@ package ru.sbp.osiptsoff.tictactoe.server.handler.auth.id;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-import ru.sbp.osiptsoff.tictactoe.model.ClientId;
+import ru.sbp.osiptsoff.tictactoe.model.Id;
 
 /**
  * Generates IDs by taking monotonously increasing Long values.
@@ -12,8 +12,8 @@ public class LongIdGenerator implements IdGenerator {
     private final AtomicLong previousId = new AtomicLong(-1l);
 
     @Override
-    public ClientId newId() {
-        return new ClientId(String.valueOf(previousId.incrementAndGet()));
+    public Id newId() {
+        return new Id(String.valueOf(previousId.incrementAndGet()));
     }
     
 }

@@ -10,6 +10,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class GameProperties {
     /**
+     * game's name or description
+     */
+    private final String name;
+
+    /**
      * game field is N x N, where N is fieldDimension
      */
     private final int fieldDimension;

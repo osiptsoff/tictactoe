@@ -15,7 +15,7 @@ import ru.sbp.osiptsoff.tictactoe.message.event.AuthPerformed;
 import ru.sbp.osiptsoff.tictactoe.message.event.AuthRequested;
 import ru.sbp.osiptsoff.tictactoe.message.event.error.AuthError;
 import ru.sbp.osiptsoff.tictactoe.model.ClientDescription;
-import ru.sbp.osiptsoff.tictactoe.model.ClientId;
+import ru.sbp.osiptsoff.tictactoe.model.Id;
 
 /**
  * Server-side auth handler.
@@ -25,8 +25,8 @@ import ru.sbp.osiptsoff.tictactoe.model.ClientId;
 @RequiredArgsConstructor
 public class AuthHandler extends ChannelInboundHandlerAdapter {
     private static final Logger LOG = LoggerFactory.getLogger(AuthHandler.class);
-    private static final AttributeKey<ClientId> CLIENT_ID =
-        AttributeKey.valueOf(ClientId.class, "clientId");
+    private static final AttributeKey<Id> CLIENT_ID =
+        AttributeKey.valueOf(Id.class, "clientId");
 
     private final AuthRegistry authRegistry;
     private final String credentials;
@@ -46,7 +46,7 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) {
-        ClientId id = ctx.channel().attr(CLIENT_ID).get();
+        Id id = ctx.channel().attr(CLIENT_ID).get();
         if (id != null) {
             authRegistry.deregister(id);
         }
@@ -63,7 +63,7 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
 
     private void processUnauthorized(ChannelHandlerContext ctx, Object msg) {
         if (isAuthRequest(msg)) {
-            Optional<ClientId> clientIdOptional = authorize(ctx.channel(), msg);
+            Optional<Id> clientIdOptional = authorize(ctx.channel(), msg);
             if (clientIdOptional.isPresent()) {
                 AuthPerformed authPerformed = new AuthPerformed(clientIdOptional.get());
                 ctx.channel().writeAndFlush(authPerformed);
@@ -86,11 +86,11 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
     }
 
     private boolean isAuthorized(Channel channel) {
-        ClientId id = channel.attr(CLIENT_ID).get();
+        Id id = channel.attr(CLIENT_ID).get();
         return id != null && authRegistry.get(id) != null;
     }
 
-    private Optional<ClientId> authorize(Channel channel, Object obj) {
+    private Optional<Id> authorize(Channel channel, Object obj) {
         AuthRequested authRequested = (AuthRequested) obj;
 
         if (isCredentialsNeeded() && !isCredentialsCorrect(authRequested.getCredentials())) {
@@ -100,7 +100,7 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
         ClientDescription description = authRequested.getClientDescription();
         description.setSocketAddress(channel.remoteAddress());
 
-        ClientId clientId = authRegistry.register(description);
+        Id clientId = authRegistry.register(description);
         channel.attr(CLIENT_ID).set(clientId);
         
         return Optional.of(clientId);

@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.RequiredArgsConstructor;
 import ru.sbp.osiptsoff.tictactoe.model.ClientDescription;
-import ru.sbp.osiptsoff.tictactoe.model.ClientId;
+import ru.sbp.osiptsoff.tictactoe.model.Id;
 import ru.sbp.osiptsoff.tictactoe.server.handler.auth.id.IdGenerator;
 
 /**
@@ -13,7 +13,7 @@ import ru.sbp.osiptsoff.tictactoe.server.handler.auth.id.IdGenerator;
  */
 @RequiredArgsConstructor
 public class AuthRegistry {
-    private final Map<ClientId, ClientDescription> registry = new ConcurrentHashMap<>();
+    private final Map<Id, ClientDescription> registry = new ConcurrentHashMap<>();
 
     private final IdGenerator idGenerator;
 
@@ -22,7 +22,7 @@ public class AuthRegistry {
      * 
      * @return client info
      */
-    public ClientDescription get(ClientId clientId) {
+    public ClientDescription get(Id clientId) {
         return registry.get(clientId);
     }
 
@@ -33,8 +33,8 @@ public class AuthRegistry {
      * 
      * @return new id
      */
-    public ClientId register(ClientDescription clientDescription) {
-        ClientId clientId = idGenerator.newId();
+    public Id register(ClientDescription clientDescription) {
+        Id clientId = idGenerator.newId();
 
         registry.put(clientId, clientDescription);
 
@@ -44,7 +44,7 @@ public class AuthRegistry {
     /**
      * @param clientId client id
      */
-    public void deregister(ClientId clientId) {
+    public void deregister(Id clientId) {
         registry.remove(clientId);
     }
 }

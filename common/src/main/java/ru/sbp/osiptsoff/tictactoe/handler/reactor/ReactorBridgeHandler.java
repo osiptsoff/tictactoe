@@ -10,7 +10,7 @@ import reactor.core.Disposable;
 import ru.sbp.osiptsoff.tictactoe.message.Message;
 import ru.sbp.osiptsoff.tictactoe.message.event.AuthPerformed;
 import ru.sbp.osiptsoff.tictactoe.message.event.error.ConnectionClosed;
-import ru.sbp.osiptsoff.tictactoe.model.ClientId;
+import ru.sbp.osiptsoff.tictactoe.model.Id;
 import ru.sbp.osiptsoff.tictactoe.reactor.DuplexRegistry;
 import ru.sbp.osiptsoff.tictactoe.reactor.Pipe;
 
@@ -25,7 +25,7 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
 
     private final DuplexRegistry duplexRegistry;
 
-    private ClientId clientId;
+    private Id clientId;
     private Pipe pipe;
     private Disposable subscription;
 
@@ -73,7 +73,7 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
         }
     }
 
-    private void registerDuplex(ChannelHandlerContext ctx, ClientId clientId) {
+    private void registerDuplex(ChannelHandlerContext ctx, Id clientId) {
         this.clientId = clientId;
         pipe = duplexRegistry.registerClient(clientId);
         subscription = pipe.incoming()
