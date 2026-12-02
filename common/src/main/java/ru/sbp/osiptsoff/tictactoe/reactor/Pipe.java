@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
-import reactor.core.publisher.Sinks.EmitResult;
 import ru.sbp.osiptsoff.tictactoe.message.Message;
 
 /**
@@ -20,16 +19,14 @@ public final class Pipe {
     /**
      * @return flux of inbound side trafic
      */
-    public Flux<Message> incoming() {
+    public Flux<Message> inbound() {
         return inbound.asFlux();
     }
 
     /**
-     * @param message message to send to outbound side
-     * 
-     * @return result
+     * @return outbound side of pipe
      */
-    public Mono<EmitResult> send(Message message) {
-        return Mono.fromCallable(() -> outbound.tryEmitNext(message));
+    public Writer outbound() {
+        return m -> Mono.fromCallable(() -> outbound.tryEmitNext(m));
     }
 }

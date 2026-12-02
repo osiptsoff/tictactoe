@@ -3,6 +3,8 @@ package ru.sbp.osiptsoff.tictactoe.reactor;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
@@ -15,50 +17,60 @@ import ru.sbp.osiptsoff.tictactoe.model.Id;
 public class DuplexRegistry {
     private final Map<Id, Duplex> registry = new ConcurrentHashMap<>();
 
-    private final Sinks.Many<Pipe> registerEvents = Sinks.many().unicast().onBackpressureError();
-    private final Sinks.Many<Id> deregisterEvents = Sinks.many().unicast().onBackpressureError();
+    private final Sinks.Many<IdAndPipe> registerEvents = Sinks.many().unicast().onBackpressureError();
+    private final Sinks.Many<IdAndPipe> deregisterEvents = Sinks.many().unicast().onBackpressureError();
 
     /**
      * Create reactor's duplex for channel and memorize it.
      * 
-     * @param channel new channel
+     * @param clientId client's id
      */
     public Pipe registerClient(Id clientId) {
-        if (registry.get(clientId) != null) {
-            
+        Duplex duplex = registry.get(clientId);
+        if (duplex == null) {
+            duplex = new Duplex();
+            registry.put(clientId, duplex);
         }
 
-        Duplex duplex = new Duplex();
-
-        registry.put(clientId, duplex);
-        registerEvents.tryEmitNext(duplex.getLogicSide());
+        registerEvents.tryEmitNext(new IdAndPipe(clientId, duplex.getLogicSide()));
         return duplex.getHandlerSide();
     }
 
     /**
      * Close reactor's duplex for channel and forget it.
      * 
-     * @param channel closing channel
+     * @param clientId client's id
      */
     public void deregisterClient(Id clientId) {
         Duplex duplex = registry.get(clientId);
+        if (duplex == null) {
+            return;
+        }
+
         duplex.close();
 
         registry.remove(clientId);
-        deregisterEvents.tryEmitNext(clientId);
+        deregisterEvents.tryEmitNext(new IdAndPipe(clientId, duplex.getLogicSide()));
     }
 
     /**
      * @return flux of register events
      */
-    public Flux<Pipe> getRegisterEvents() {
+    public Flux<IdAndPipe> getRegisterEvents() {
         return registerEvents.asFlux();
     }
 
     /**
      * @return flux of deregister events
      */
-    public Flux<Id> getDeregisterEvents() {
+    public Flux<IdAndPipe> getDeregisterEvents() {
         return deregisterEvents.asFlux();
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public class IdAndPipe {
+        private final Id id;
+        private final Pipe pipe;
     }
 }

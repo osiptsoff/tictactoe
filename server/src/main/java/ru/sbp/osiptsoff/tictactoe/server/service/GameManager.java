@@ -10,10 +10,10 @@ import ru.sbp.osiptsoff.tictactoe.model.GameProperties;
 import ru.sbp.osiptsoff.tictactoe.model.GameState;
 
 /**
- * All info associated with game.
+ * Controls game lifecycle.
  */
 @Getter
-public class Game {
+public final class GameManager {
     private final Id id;
     private final GameState gameState;
     private final GameProperties gameProperties;
@@ -21,7 +21,7 @@ public class Game {
 
     private volatile int lastPlayerNumber = 0;
 
-    public Game(Id id, GameProperties gameProperties) {
+    public GameManager(Id id, GameProperties gameProperties) {
         this.id = id;
         this.gameProperties = gameProperties;
         this.gameState = new GameState(gameProperties.getFieldDimension());

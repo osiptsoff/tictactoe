@@ -41,14 +41,14 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
         }
 
         Message message = (Message) msg;
-        pipe.send(message);
+        pipe.outbound().write(message);
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) {
         if (pipe != null) {
             pipe
-                .send(new ConnectionClosed())
+                .outbound().write(new ConnectionClosed())
                 .doOnEach(_ -> deregisterDuplex());
         }
         ctx.fireChannelInactive();
@@ -67,7 +67,7 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
             ctx.fireUserEventTriggered(evt);
         // is out non-auth message and we have where to send it
         } else if (pipe != null) {
-            pipe.send((Message) evt);
+            pipe.outbound().write((Message) evt);
         } else {
             LOG.warn("unauthorized app event broke through auth handler");
         }
@@ -76,7 +76,7 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
     private void registerDuplex(ChannelHandlerContext ctx, Id clientId) {
         this.clientId = clientId;
         pipe = duplexRegistry.registerClient(clientId);
-        subscription = pipe.incoming()
+        subscription = pipe.inbound()
             .ofType(Message.class)
             .subscribe(
                 evt -> ctx.channel().writeAndFlush(evt),
