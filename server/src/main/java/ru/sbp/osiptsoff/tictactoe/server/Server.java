@@ -14,14 +14,37 @@ import ru.sbp.osiptsoff.tictactoe.server.handler.DataChannelInitializer;
 import ru.sbp.osiptsoff.tictactoe.server.handler.EventChannelInitializer;
 import ru.sbp.osiptsoff.tictactoe.server.handler.auth.AuthRegistry;
 import ru.sbp.osiptsoff.tictactoe.server.handler.auth.id.LongIdGenerator;
+import ru.sbp.osiptsoff.tictactoe.server.service.SubscriptionHandler;
 
 @RequiredArgsConstructor
 public class Server extends AbstractPeer {
+    @Getter(onMethod = @__(@Override))
+    private final ServerConfig config;
+
     @Getter
     private final AuthRegistry authRegistry = new AuthRegistry(new LongIdGenerator());
 
-    @Getter(onMethod = @__(@Override))
-    private final ServerConfig config;
+    /**
+     * No actual use needed - this object listens events from pipes
+     */
+    private SubscriptionHandler subscriptionHandler;
+
+    @Override
+    public synchronized void start() {
+        if (!isRunning()) {
+            super.start();
+            subscriptionHandler = new SubscriptionHandler(
+                    getThreads().getProcessorGroup(), getAuthRegistry(), getDuplexRegistry());
+        }
+    }
+
+    @Override 
+    public synchronized void stop() {
+        if (isRunning()) {
+            subscriptionHandler.dispose();
+            super.stop();
+        }
+    }
 
     @Override
     protected ChannelFuture setupEventChannel() {

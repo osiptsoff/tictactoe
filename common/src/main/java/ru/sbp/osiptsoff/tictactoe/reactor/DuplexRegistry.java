@@ -17,8 +17,8 @@ import ru.sbp.osiptsoff.tictactoe.model.Id;
 public class DuplexRegistry {
     private final Map<Id, Duplex> registry = new ConcurrentHashMap<>();
 
-    private final Sinks.Many<IdAndPipe> registerEvents = Sinks.many().unicast().onBackpressureError();
-    private final Sinks.Many<IdAndPipe> deregisterEvents = Sinks.many().unicast().onBackpressureError();
+    private final Sinks.Many<IdAndPipe> registerEvents = Sinks.many().unicast().onBackpressureBuffer();
+    private final Sinks.Many<IdAndPipe> deregisterEvents = Sinks.many().unicast().onBackpressureBuffer();
 
     /**
      * Create reactor's duplex for channel and memorize it.

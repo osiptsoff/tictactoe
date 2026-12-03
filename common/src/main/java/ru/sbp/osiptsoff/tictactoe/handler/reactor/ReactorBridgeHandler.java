@@ -49,7 +49,7 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
         if (pipe != null) {
             pipe
                 .outbound().write(new ConnectionClosed())
-                .doOnEach(_ -> deregisterDuplex());
+                .subscribe(_ -> deregisterDuplex());
         }
         ctx.fireChannelInactive();
     }
@@ -65,7 +65,7 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
             AuthPerformed authPerformed = (AuthPerformed) evt;
             registerDuplex(ctx, authPerformed.getClientId());
             ctx.fireUserEventTriggered(evt);
-        // is out non-auth message and we have where to send it
+        // is our non-auth message and we have where to send it
         } else if (pipe != null) {
             pipe.outbound().write((Message) evt);
         } else {

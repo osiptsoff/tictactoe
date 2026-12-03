@@ -138,7 +138,7 @@ public abstract class AbstractPeer {
         EventLoopGroup workerGroup = new MultiThreadIoEventLoopGroup(
                 getConfig().getThread().getWorker(), NioIoHandler.newFactory());
         ExecutorService processorGroup = Executors.newFixedThreadPool(
-                getConfig().getThread().getProcessor());
+                getConfig().getThread().getProcessor(), new NamedThreadsFactory("processor"));
         return new Threads(bossGroup, workerGroup, processorGroup);
     }
 }

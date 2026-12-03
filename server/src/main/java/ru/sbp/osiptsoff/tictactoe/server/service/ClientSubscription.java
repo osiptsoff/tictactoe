@@ -1,8 +1,5 @@
 package ru.sbp.osiptsoff.tictactoe.server.service;
 
-import org.reactivestreams.Subscriber;
-import org.reactivestreams.Subscription;
-
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.BaseSubscriber;
 import ru.sbp.osiptsoff.tictactoe.message.Message;
@@ -21,20 +18,17 @@ public class ClientSubscription extends BaseSubscriber<Message> {
 
     @Override
     public void hookOnNext(Message t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'onNext'");
+        // todo
     }
 
     @Override
     public void hookOnError(Throwable t) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'onError'");
+        // todo
     }
 
     @Override
     public void hookOnComplete() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'onComplete'");
+        // todo
     }
     
 }
