@@ -33,8 +33,7 @@ public class Server extends AbstractPeer {
     public synchronized void start() {
         if (!isRunning()) {
             super.start();
-            subscriptionHandler = new SubscriptionHandler(
-                    getThreads().getProcessorGroup(), getAuthRegistry(), getDuplexRegistry());
+            subscriptionHandler = new SubscriptionHandler(this, getThreads().getProcessorGroup());
         }
     }
 

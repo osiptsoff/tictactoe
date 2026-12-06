@@ -1,19 +1,16 @@
-package ru.sbp.osiptsoff.tictactoe.server.service;
+package ru.sbp.osiptsoff.tictactoe.model;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.Getter;
-import ru.sbp.osiptsoff.tictactoe.model.Id;
 import ru.sbp.osiptsoff.tictactoe.server.exception.RegistrationCancelledException;
-import ru.sbp.osiptsoff.tictactoe.model.GameProperties;
-import ru.sbp.osiptsoff.tictactoe.model.GameState;
 
 /**
  * Controls game lifecycle.
  */
 @Getter
-public final class GameManager {
+public final class Game {
     private final Id id;
     private final GameState gameState;
     private final GameProperties gameProperties;
@@ -21,7 +18,7 @@ public final class GameManager {
 
     private volatile int lastPlayerNumber = 0;
 
-    public GameManager(Id id, GameProperties gameProperties) {
+    public Game(Id id, GameProperties gameProperties) {
         this.id = id;
         this.gameProperties = gameProperties;
         this.gameState = new GameState(gameProperties.getFieldDimension());

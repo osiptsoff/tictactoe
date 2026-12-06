@@ -8,6 +8,7 @@ import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
 import ru.sbp.osiptsoff.tictactoe.message.Message;
 import ru.sbp.osiptsoff.tictactoe.reactor.DuplexRegistry;
+import ru.sbp.osiptsoff.tictactoe.server.Server;
 import ru.sbp.osiptsoff.tictactoe.server.handler.auth.AuthRegistry;
 
 /**
@@ -19,11 +20,11 @@ public final class SubscriptionHandler implements Disposable {
     private final Disposable registerEventsSubscription;
     private final Scheduler scheduler;
 
-    public SubscriptionHandler(Executor executor, AuthRegistry authRegistry, DuplexRegistry duplexRegistry) {
-        this.authRegistry = authRegistry;
+    public SubscriptionHandler(Server server, Executor executor) {
+        this.authRegistry = server.getAuthRegistry();
         this.scheduler = Schedulers.fromExecutor(executor);
 
-        registerEventsSubscription = duplexRegistry.getRegisterEvents()
+        registerEventsSubscription = server.getDuplexRegistry().getRegisterEvents()
             .publishOn(scheduler)
             .subscribe(this::onClientRegistered);
     }
