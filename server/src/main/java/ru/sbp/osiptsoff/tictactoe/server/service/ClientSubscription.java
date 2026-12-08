@@ -17,7 +17,7 @@ import ru.sbp.osiptsoff.tictactoe.service.MessageProcessorChain;
  */
 @RequiredArgsConstructor
 public class ClientSubscription extends BaseSubscriber<Message> {
-    private final Logger LOG = LoggerFactory.getLogger(ClientSubscription.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ClientSubscription.class);
 
     private final MessageProcessorChain processorChain = newChain();
 
