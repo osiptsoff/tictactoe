@@ -14,6 +14,7 @@ public final class Game {
     private final Id id;
     private final GameState gameState;
     private final GameProperties gameProperties;
+    // move to service
     private final Map<Id, Integer> playerIds = new ConcurrentHashMap<>();
 
     private volatile int lastPlayerNumber = 0;
@@ -45,7 +46,5 @@ public final class Game {
     public synchronized void removePlayer(Id playerId) {
         playerIds.remove(playerId);
     }
-
-    // todo add logic
 
 }

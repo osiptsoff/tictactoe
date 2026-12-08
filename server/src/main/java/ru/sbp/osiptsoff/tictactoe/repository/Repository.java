@@ -6,7 +6,7 @@ import java.util.Optional;
 import ru.sbp.osiptsoff.tictactoe.model.Id;
 
 /**
- * Objects repository
+ * Objects repository, thread safety expected
  */
 public interface Repository<T, U extends Id> {
     /**

@@ -10,9 +10,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class GameProperties {
     /**
-     * game's name or description
+     * game's name, description or other info
+     * which can be used to identify private game
      */
-    private final String name;
+    private final PrivateGameProperties privateGameProperties;
 
     /**
      * game field is N x N, where N is fieldDimension
@@ -29,4 +30,16 @@ public class GameProperties {
      * time to think on turn
      */
     private final int turnTimeSeconds;
+
+    /**
+     * Can this game be found in general search
+     */
+    private final boolean isPublic;
+
+    /**
+     * @return game's name
+     */
+    public String getName() {
+        return getPrivateGameProperties().getName();
+    }
 }
