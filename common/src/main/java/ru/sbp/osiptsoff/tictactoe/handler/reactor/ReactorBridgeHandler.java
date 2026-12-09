@@ -63,7 +63,7 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
         // is our auth message
         } else if (AuthPerformed.class.isAssignableFrom(evt.getClass())) {
             AuthPerformed authPerformed = (AuthPerformed) evt;
-            registerDuplex(ctx, authPerformed.getClientId());
+            registerDuplex(ctx, authPerformed);
             ctx.fireUserEventTriggered(evt);
         // is our non-auth message and we have where to send it
         } else if (pipe != null) {
@@ -73,9 +73,9 @@ public class ReactorBridgeHandler extends ChannelInboundHandlerAdapter {
         }
     }
 
-    private void registerDuplex(ChannelHandlerContext ctx, Id clientId) {
-        this.clientId = clientId;
-        pipe = duplexRegistry.registerClient(clientId);
+    private void registerDuplex(ChannelHandlerContext ctx, AuthPerformed authPerformed) {
+        clientId = authPerformed.getClientId();
+        pipe = duplexRegistry.registerClient(authPerformed);
         subscription = pipe.inbound()
             .ofType(Message.class)
             .subscribe(

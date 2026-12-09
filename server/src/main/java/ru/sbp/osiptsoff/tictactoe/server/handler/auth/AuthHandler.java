@@ -15,7 +15,9 @@ import ru.sbp.osiptsoff.tictactoe.message.event.AuthPerformed;
 import ru.sbp.osiptsoff.tictactoe.message.event.AuthRequested;
 import ru.sbp.osiptsoff.tictactoe.message.event.error.AuthError;
 import ru.sbp.osiptsoff.tictactoe.model.ClientDescription;
+import ru.sbp.osiptsoff.tictactoe.model.DetailedAuthPerformed;
 import ru.sbp.osiptsoff.tictactoe.model.Id;
+import ru.sbp.osiptsoff.tictactoe.server.handler.auth.id.IdGenerator;
 
 /**
  * Server-side auth handler.
@@ -28,7 +30,7 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
     private static final AttributeKey<Id> CLIENT_ID =
         AttributeKey.valueOf(Id.class, "clientId");
 
-    private final AuthRegistry authRegistry;
+    private final IdGenerator idGenerator;
     private final String credentials;
 
     @Override
@@ -44,15 +46,6 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
         }
     }
 
-    @Override
-    public void channelInactive(ChannelHandlerContext ctx) {
-        Id id = ctx.channel().attr(CLIENT_ID).get();
-        if (id != null) {
-            authRegistry.deregister(id);
-        }
-        ctx.fireChannelInactive();
-    }
-
     private void processAuthorized(ChannelHandlerContext ctx, Object msg) {
         if (isAuthRequest(msg)) {
             deny(ctx, AuthError.Type.AUTH_REQUEST_DUPLICATED);
@@ -63,11 +56,12 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
 
     private void processUnauthorized(ChannelHandlerContext ctx, Object msg) {
         if (isAuthRequest(msg)) {
-            Optional<Id> clientIdOptional = authorize(ctx.channel(), msg);
+            AuthRequested authRequested = (AuthRequested) msg;
+
+            Optional<Id> clientIdOptional = authorize(ctx.channel(), authRequested);
             if (clientIdOptional.isPresent()) {
-                AuthPerformed authPerformed = new AuthPerformed(clientIdOptional.get());
-                ctx.channel().writeAndFlush(authPerformed);
-                ctx.fireUserEventTriggered(authPerformed);
+                ctx.channel().writeAndFlush(new AuthPerformed(clientIdOptional.get()));
+                ctx.fireUserEventTriggered(new DetailedAuthPerformed(authRequested.getClientDescription(), clientIdOptional.get()));
             } else {
                 deny(ctx, AuthError.Type.WRONG_CREDENTIALS);
             }
@@ -87,12 +81,10 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
 
     private boolean isAuthorized(Channel channel) {
         Id id = channel.attr(CLIENT_ID).get();
-        return id != null && authRegistry.get(id) != null;
+        return id != null;
     }
 
-    private Optional<Id> authorize(Channel channel, Object obj) {
-        AuthRequested authRequested = (AuthRequested) obj;
-
+    private Optional<Id> authorize(Channel channel, AuthRequested authRequested) {
         if (isCredentialsNeeded() && !isCredentialsCorrect(authRequested.getCredentials())) {
             return Optional.empty();
         }
@@ -100,7 +92,7 @@ public class AuthHandler extends ChannelInboundHandlerAdapter {
         ClientDescription description = authRequested.getClientDescription();
         description.setSocketAddress(channel.remoteAddress());
 
-        Id clientId = authRegistry.register(description);
+        Id clientId = idGenerator.newId();
         channel.attr(CLIENT_ID).set(clientId);
         
         return Optional.of(clientId);

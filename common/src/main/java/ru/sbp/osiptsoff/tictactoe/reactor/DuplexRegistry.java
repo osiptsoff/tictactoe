@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Sinks;
+import ru.sbp.osiptsoff.tictactoe.message.event.AuthPerformed;
 import ru.sbp.osiptsoff.tictactoe.model.Id;
 
 /**
@@ -17,22 +18,22 @@ import ru.sbp.osiptsoff.tictactoe.model.Id;
 public class DuplexRegistry {
     private final Map<Id, Duplex> registry = new ConcurrentHashMap<>();
 
-    private final Sinks.Many<IdAndPipe> registerEvents = Sinks.many().unicast().onBackpressureBuffer();
-    private final Sinks.Many<IdAndPipe> deregisterEvents = Sinks.many().unicast().onBackpressureBuffer();
+    private final Sinks.Many<EventAndPipe> registerEvents = Sinks.many().unicast().onBackpressureBuffer();
+    private final Sinks.Many<Id> deregisterEvents = Sinks.many().unicast().onBackpressureBuffer();
 
     /**
      * Create reactor's duplex for channel and memorize it.
      * 
      * @param clientId client's id
      */
-    public Pipe registerClient(Id clientId) {
-        Duplex duplex = registry.get(clientId);
+    public Pipe registerClient(AuthPerformed authPerformed) {
+        Duplex duplex = registry.get(authPerformed.getClientId());
         if (duplex == null) {
             duplex = new Duplex();
-            registry.put(clientId, duplex);
+            registry.put(authPerformed.getClientId(), duplex);
         }
 
-        registerEvents.tryEmitNext(new IdAndPipe(clientId, duplex.getLogicSide()));
+        registerEvents.tryEmitNext(new EventAndPipe(authPerformed, duplex.getLogicSide()));
         return duplex.getHandlerSide();
     }
 
@@ -50,27 +51,27 @@ public class DuplexRegistry {
         duplex.close();
 
         registry.remove(clientId);
-        deregisterEvents.tryEmitNext(new IdAndPipe(clientId, duplex.getLogicSide()));
+        deregisterEvents.tryEmitNext(clientId);
     }
 
     /**
      * @return flux of register events
      */
-    public Flux<IdAndPipe> getRegisterEvents() {
+    public Flux<EventAndPipe> getRegisterEvents() {
         return registerEvents.asFlux();
     }
 
     /**
      * @return flux of deregister events
      */
-    public Flux<IdAndPipe> getDeregisterEvents() {
+    public Flux<Id> getDeregisterEvents() {
         return deregisterEvents.asFlux();
     }
 
     @Getter
     @AllArgsConstructor
-    public class IdAndPipe {
-        private final Id id;
+    public class EventAndPipe {
+        private final AuthPerformed authPerformed;
         private final Pipe pipe;
     }
 }

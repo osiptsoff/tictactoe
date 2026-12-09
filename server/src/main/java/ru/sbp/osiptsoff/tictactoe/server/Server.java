@@ -12,17 +12,12 @@ import ru.sbp.osiptsoff.tictactoe.config.ServerConfig;
 import ru.sbp.osiptsoff.tictactoe.peer.AbstractPeer;
 import ru.sbp.osiptsoff.tictactoe.server.handler.DataChannelInitializer;
 import ru.sbp.osiptsoff.tictactoe.server.handler.EventChannelInitializer;
-import ru.sbp.osiptsoff.tictactoe.server.handler.auth.AuthRegistry;
-import ru.sbp.osiptsoff.tictactoe.server.handler.auth.id.LongIdGenerator;
 import ru.sbp.osiptsoff.tictactoe.server.service.SubscriptionHandler;
 
 @RequiredArgsConstructor
 public class Server extends AbstractPeer {
     @Getter(onMethod = @__(@Override))
     private final ServerConfig config;
-
-    @Getter
-    private final AuthRegistry authRegistry = new AuthRegistry(new LongIdGenerator());
 
     /**
      * No actual use needed - this object listens events from pipes
